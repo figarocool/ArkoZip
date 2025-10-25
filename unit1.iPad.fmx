@@ -1,0 +1,8 @@
+inherited Form1_iPad: TForm1_iPad
+  ClientHeight = 1004
+  ClientWidth = 768
+  DesignerMasterStyle = 0
+  inherited ProgressBar1: TProgressBar
+    Size.Height = 4.000000000000000000
+  end
+end

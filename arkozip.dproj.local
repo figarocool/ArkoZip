@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+	<Transactions>
+    <Transaction>2020/02/04 18:17:24.000.670,=C:\Users\stefa\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>2020/02/19 00:22:07.000.443,=C:\Users\stefa\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>2020/02/19 00:38:59.000.676,C:\Users\stefa\Desktop\sorgenti\libreria delphi\unit1.fmx=C:\Users\stefa\Documents\Embarcadero\Studio\Projects\Unit1.fmx</Transaction>
+    <Transaction>2020/02/19 00:38:59.000.676,C:\Users\stefa\Desktop\sorgenti\libreria delphi\unit1.pas=C:\Users\stefa\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>2020/02/19 00:39:03.000.548,C:\Users\stefa\Desktop\sorgenti\libreria delphi\Project1.dproj=C:\Users\stefa\Documents\Embarcadero\Studio\Projects\Project1.dproj</Transaction>
+    <Transaction>2020/02/24 18:43:58.000.858,=C:\Users\stefa\Desktop\sorgenti\libreria delphi\Unit2.pas</Transaction>
+    <Transaction>2020/02/25 00:21:43.000.844,=C:\Users\stefa\Desktop\sorgenti\libreria delphi\Unit2.pas</Transaction>
+    <Transaction>2020/02/25 00:22:10.000.221,=C:\Users\stefa\Desktop\sorgenti\libreria delphi\Unit2.pas</Transaction>
+    <Transaction>2020/02/25 16:57:25.000.390,C:\Users\stefa\Desktop\sorgenti\libreria delphi\Unit2.pas=</Transaction>
+    <Transaction>2020/03/01 01:15:01.000.367,C:\Users\stefa\Desktop\sorgenti\libreria delphi\Project1.dproj=C:\Users\stefa\Desktop\sorgenti\libreria delphi\arkozip.dproj</Transaction>
+  </Transactions>
+</BorlandProject>

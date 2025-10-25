@@ -1,0 +1,82 @@
+library arkozip;
+
+{ Important note about DLL memory management: ShareMem must be the
+  first unit in your library's USES clause AND your project's (select
+  Project-View Source) USES clause if your DLL exports any procedures or
+  functions that pass strings as parameters or function results. This
+  applies to all strings passed to and from your DLL--even those that
+  are nested in records and classes. ShareMem is the interface unit to
+  the BORLNDMM.DLL shared memory manager, which must be deployed along
+  with your DLL. To avoid using BORLNDMM.DLL, pass string information
+  using PChar or ShortString parameters. }
+
+
+
+uses
+
+
+   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs,
+  unit1 in 'unit1.pas' {Form1};
+
+{$R *.res}
+ var
+   strArray  : TArray<String>;
+
+
+ procedure  zipfolder(cartella : PAnsiChar;nomefile:PAnsiChar);   stdcall;
+ begin
+     Form1:=nil;
+    Form1:=TForm1.Create(nil);
+    Form1.Show;
+    Form1.avviozip(cartella,nomefile);
+
+
+
+ end;
+
+  procedure  zipfilelist( entratacsv:PAnsiChar;nomefile:PAnsiChar);   stdcall;
+   var
+     i        : Integer;
+    charArray : Array[0..0] of Char;
+
+    csvfile : String;
+ begin
+
+
+        SetLength(strArray, 0);
+        charArray[0] := ';';
+        csvfile :=PAnsiChar(entratacsv);
+        strArray:=nil;
+        strArray:= csvfile.Split(charArray);
+        for i := 0 to Length(strArray)-1 do
+        begin
+          fmx.Dialogs.ShowMessage(strArray[i]);
+        end;
+
+    Form1:=nil;
+    Form1:=TForm1.Create(nil);
+    Form1.Show;
+    Form1.singlezip(strArray,nomefile);
+
+
+ end;
+
+
+
+
+
+
+
+
+ exports
+  zipfolder;
+  exports
+  zipfilelist;
+
+
+
+
+begin
+end.
+

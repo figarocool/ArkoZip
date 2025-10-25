@@ -1,0 +1,6 @@
+inherited Form1_Macintosh: TForm1_Macintosh
+  DesignerMasterStyle = 0
+  inherited ProgressBar1: TProgressBar
+    Size.Height = 8.000000000000000000
+  end
+end

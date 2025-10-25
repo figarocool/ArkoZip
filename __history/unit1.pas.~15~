@@ -1,0 +1,306 @@
+unit Unit1;
+
+interface
+   
+uses
+   System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs,
+  FMX.Controls.Presentation, FMX.StdCtrls,  System.Zipper,Winapi.Windows,System.IOUtils,
+  system.SysUtils, FMX.Layouts;
+
+type
+  TForm1 = class(TForm)
+    ProgressBar1: TProgressBar;
+    Label1: TLabel;
+    Button1: TButton;
+    Label2: TLabel;
+    procedure Button1Click(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure formclose(Sender: TObject; var Action: TCloseAction);
+
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+     procedure avviozip(cartella : PAnsiChar;nomefile:PAnsiChar);
+     procedure singlezip(csv : TArray<String>;nomefile:PAnsiChar);
+     procedure OnZipProgressEvent (Sender: TObject; FileName: string; Header: TZipHeader; Position: Int64);
+
+  end;
+
+var
+
+  Form1: TForm1;
+   PreviousFilename : string;
+   Zip:TZipFile;
+   stopzip : boolean;
+   principale:string;
+   principaleroot:string;
+
+
+
+implementation
+
+{$R *.fmx}
+{$R *.Windows.fmx MSWINDOWS}
+{$R *.Macintosh.fmx MACOS}
+{$R *.iPad.fmx IOS}
+{$R *.XLgXhdpiTb.fmx ANDROID}
+{$R *.Surface.fmx MSWINDOWS}
+{$R *.iPhone4in.fmx IOS}
+
+
+
+
+
+
+procedure TForm1.OnZipProgressEvent(Sender: TObject; FileName: string;
+  Header: TZipHeader; Position: Int64);
+begin
+Application.ProcessMessages;
+  Form1.Label2.Text:='Comprimo: '+extractfilename(Filename);
+  if PreviousFilename <> FileName then
+    begin
+      PreviousFilename := FileName;
+
+      unit1.Form1.ProgressBar1.Max := Header.UncompressedSize;
+      unit1.Form1.ProgressBar1.value := Position;
+
+    end
+  else
+
+    Unit1.Form1.ProgressBar1.value:= Position;
+    Application.ProcessMessages;
+
+ end;
+
+   procedure HideAppOnTaskbar;
+var
+  appHandle: HWND;
+
+  pid, current_pid: DWORD;
+  name: String;
+
+begin
+  //ShowWindow(FindWindowA('TFMAppClass', nil), SW_HIDE);
+
+  name := ChangeFileExt(ExtractFileName(ParamStr(0)), '');
+
+  appHandle := 0;
+  pid := 0;
+  current_pid := GetCurrentProcessId();
+  repeat
+  begin
+    //appHandle := FindWindowExA(0, appHandle, 'TFMAppClass', nil);
+    appHandle := FindWindowExA(0, appHandle, 'TFMAppClass', PAnsiChar(AnsiString(name)));
+    if (appHandle>0) then
+    begin
+
+      GetWindowThreadProcessId(appHandle, pid);
+      if (current_pid = pid) then break;
+    end;
+  end
+  until (appHandle>0);
+
+
+  ShowWindow(appHandle, SW_HIDE);
+   //FreeLibrary(appHandle);
+
+end;
+
+
+
+
+procedure  ZipDirectory(const Dir: string);
+var
+  SR: TSearchRec;
+begin
+  if FindFirst(IncludeTrailingBackslash(Dir) + '*.*', faAnyFile or faDirectory, SR) = 0 then
+    try
+      repeat
+        if (SR.Attr and faDirectory) = 0 then
+           fmx.Dialogs.ShowMessage(SR.Name)
+        else if (SR.Name <> '.') and (SR.Name <> '..') then
+          ZipDirectory(IncludeTrailingBackslash(Dir) + SR.Name);  // recursive call!
+      until FindNext(Sr) <> 0;
+    finally
+      FindClose(SR);
+    end;
+end;
+
+
+
+
+
+procedure TForm1.singlezip(csv: TArray<String>; nomefile: PAnsiChar);
+var
+ i : Integer;
+ c : Integer;
+ solonome : string;
+ SR : TSearchRec;
+ 
+
+
+begin
+
+      Form1.Label1.Text:='Zip file: '+extractfilename(nomefile);
+      Application.ProcessMessages;
+       try
+          Zip:=TZipFile.Create;
+         Zip.Open(nomefile, zmWrite);
+         unit1.Form1.ProgressBar1.Max := Length(csv)-1;
+         stopzip:=false;
+         for i := 0 to Length(csv)-1 do
+          begin
+              Form1.Label2.Text:='Comprimo: '+extractfilename(csv[i]);
+
+
+              if (directoryexists(csv[i])= false) and (fileexists(csv[i]) = true) then
+                  begin
+                      unit1.Form1.ProgressBar1.value := i;
+                      Application.ProcessMessages;
+                      Zip.Add(csv[i]);
+                      Sleep(100);
+
+                  end
+                  else
+                  begin
+                      principale:=csv[i];
+                      ZipDirectory(csv[i]);
+                   (*
+                     solonome:=ExtractFileName(Copy(csv[i],1,length(csv[i])-1));
+                     unit1.Form1.ProgressBar1.value :=0;
+                     if FindFirst(csv[i] + '*.*', faAnyFile, SR) = 0 then
+                     begin
+                     unit1.Form1.ProgressBar1.Max := i+Length(TDirectory.GetDirectories(csv[i]));
+                     Application.ProcessMessages;
+                     c:=i;
+                     repeat
+                        if (SR.Attr <> faDirectory) then
+                          begin
+                            Application.ProcessMessages;
+                            Form1.Label2.Text:='Comprimo: '+SR.Name;
+                            Zip.Add(csv[i]+'\'+SR.Name,solonome+'/'+SR.Name);
+                          end;
+
+
+                            inc(c);
+                            unit1.Form1.ProgressBar1.value:=c;
+                     until FindNext(SR) <> 0;
+
+                     end; *)
+
+                  end;
+
+          end;
+
+
+
+
+       finally
+        HideAppOnTaskbar;
+        Zip.Free;
+        Zip.Close;
+        Form1.Close;
+       end;
+end;
+
+procedure OnZipProgressEvent(Sender: TObject; FileName: string;
+Header: TZipHeader; Position: Int64);
+begin
+
+end;
+
+
+procedure showtaskbar;
+var
+  appHandle: HWND;
+  pid, current_pid: DWORD;
+  name: String;
+
+begin
+  //ShowWindow(FindWindowA('TFMAppClass', nil), SW_HIDE);
+
+  name := ChangeFileExt(ExtractFileName(ParamStr(0)), '');
+
+  appHandle := 0;
+  pid := 0;
+  current_pid := GetCurrentProcessId();
+  repeat
+  begin
+    //appHandle := FindWindowExA(0, appHandle, 'TFMAppClass', nil);
+    appHandle := FindWindowExA(0, appHandle, 'TFMAppClass', PAnsiChar(AnsiString(name)));
+    if (appHandle>0) then
+    begin
+
+      GetWindowThreadProcessId(appHandle, pid);
+      if (current_pid = pid) then break;
+    end;
+  end
+  until (appHandle>0);
+
+  //SetParent(FmxHandleToHWND(Handle), nil);
+  ShowWindow(appHandle, SW_SHOW);
+
+end;
+
+
+procedure TForm1.avviozip(cartella : PAnsiChar;nomefile:PAnsiChar);
+
+begin
+
+     Zip:=nil;
+    DeleteFile(PWideChar(nomefile));
+
+    Form1.Label1.Text:='Zip file: '+extractfilename(nomefile);
+Application.ProcessMessages;
+
+         Zip:=TZipFile.Create;
+        try
+
+          zip.ZipDirectoryContents(nomefile, cartella,zcDeflate,OnZipProgressEvent);
+           Application.ProcessMessages;
+        finally
+          zip.stopALL;
+          HideAppOnTaskbar;
+          Zip.Close;
+          zip.Free;
+          Form1.close;
+        end;
+
+
+
+end;
+
+
+
+
+
+
+
+
+
+
+procedure TForm1.FormCreate(Sender: TObject);
+begin
+      showtaskbar;
+end;
+
+procedure TForm1.Button1Click(Sender: TObject);
+begin
+  stopzip:=true;
+  zip.stopALL;
+   Form1.close;
+
+
+
+end;
+
+procedure TForm1.formclose(Sender: TObject; var Action: TCloseAction);
+begin
+     stopzip:=true;
+    zip.stopALL;
+     Form1.close;
+end;
+
+end.
